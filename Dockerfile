@@ -2,8 +2,10 @@
 FROM python:3.11-slim
 
 # Install system dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    libexpat1 \
+    libxml2 \
     && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
@@ -13,8 +15,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Build-time smoke test: verify libsbml and tellurium imports
-RUN python -c "import libsbml; import tellurium; import roadrunner; print('Dependencies OK: libsbml', libsbml.libraryVersion(), 'tellurium', tellurium.__version__)"
+# Build-time smoke test: verify libsbml, tellurium, roadrunner imports
+RUN python -c "import libsbml; import tellurium; import roadrunner; print('Dependencies OK')"
 
 # Copy backend and AI explainer source
 COPY backend/ ./backend/
