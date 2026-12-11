@@ -13,8 +13,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy backend source
+# Copy backend and AI explainer source
 COPY backend/ ./backend/
+COPY ai_explainer/ ./ai_explainer/
 
 # Expose FastAPI port
 EXPOSE 8000
@@ -22,11 +23,12 @@ EXPOSE 8000
 # Environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    ENVIRONMENT=production
+    ENVIRONMENT=production \
+    PORT=8000
 
-# Health check
+# Health check — uses PORT env var and Python http client
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://127.0.0.1:8000/health || exit 1
+    CMD python -c \"\nimport http.client\nport = int(__import__('os').environ.get('PORT', '8000'))\nconn = http.client.HTTPConnection('127.0.0.1', port, timeout=5)\nconn.request('GET', '/health')\nresp = conn.getresponse()\nconn.close()\nexit(0 if resp.status == 200 else 1)\n\" || exit 1
 
 # Start the server with PORT environment variable support (Render sets this)
 CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "${PORT:-8000}"]

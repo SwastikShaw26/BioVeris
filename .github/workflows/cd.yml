@@ -1,0 +1,19 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to production
+        run: |
+          echo "Deploying BioVeris to production..."
+          # Deployment steps will be added in Phase 3
+          # - Docker push
+          # - Kubernetes rollout
+          # - Cloud provider deployment

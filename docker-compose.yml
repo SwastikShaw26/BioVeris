@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bioveris-backend
+    restart: unless-stopped
+    environment:
+      - APP_NAME=BioVeris
+      - APP_ENV=production
+      - DEBUG=False
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DATABASE_URL=sqlite:////data/simulation_history.sqlite
+      - ENV_SQL_ECHO=False
+      - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./simulation_history.sqlite:/data/simulation_history.sqlite
+      - ./backend:/app/backend
+    depends_on:
+      - prometheus
+      - grafana
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: bioveris-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus:/etc/prometheus
+    ports:
+      - "9090:9090"
+    volumes_from:
+      - backend
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: bioveris-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ENABLE_SIGNUP=false
+    volumes:
+      - ./grafana:/etc/grafana
+    depends_on:
+      - prometheus
+
+  # Optional: Redis for Celery (comment out if using local queue fallback)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: bioveris-redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - "6379:6379"
+
+# Network for service communication
+networks:
+  default:
+    name: bioveris-network

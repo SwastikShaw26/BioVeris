@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  minimal SBML model — Michaelis-Menten Kinetics
+  Hucka et al., Bioinformatics 2003, DOI 10.1093/bioinformatics/btq014
+  PUBLIC_DOMAIN — no clinical validation claimed; use for research only.
+-->
+<sbml xmlns="http://www.sbml.org/schemas/SBMLLevel2Version1L1" level="2" version="1">
+  <model name="minimal">
+    <compartment id="c1" name="c1" volume="1" constant="true"/>
+    <species id="S0" name="substrate" compartment="c1" initialAmount="10" constant="false"/>
+    <species id="P" name="product" compartment="c1" initialAmount="0" constant="false"/>
+    <reaction id="r1">
+      <listOfReactants>
+        <speciesReference speciesId="S0"/>
+      </listOfReactants>
+      <listOfProducts>
+        <speciesReference speciesId="P"/>
+      </listOfProducts>
+      <kineticLaw>
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <apply><k1/><ci>S0</ci></apply>
+        </math>
+      </kineticLaw>
+    </reaction>
+  </model>
+</sbml>

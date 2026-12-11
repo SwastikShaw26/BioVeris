@@ -5,7 +5,7 @@ import os
 import sys
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
@@ -61,7 +61,9 @@ app.add_middleware(
 def on_startup():
     init_db()
     from ai_explainer import load_literature_db
+    from backend.models_registry import register_mm_ktn
     load_literature_db()
+    register_mm_ktn()
 
 
 # ---------------------------------------------------------------------------
@@ -310,74 +312,63 @@ async def explain_simulation(
 
     # Build explanation based on saved data or fallback
     saved_outputs = json.loads(run.outputs) if run.outputs else None
-    if saved_outputs and "species" in saved_outputs:
+    if saved_outputs and "species" in saved_outputs and "time" in saved_outputs:
         species_data = saved_outputs["species"]
+        time_data = saved_outputs["time"]
         species_name = next((k for k in species_data if k != "time"), None)
         if species_name:
             s_data = species_data[species_name]
-            t_data = saved_outputs.get("time", [0.0])
-            initial_val = s_data[0] if s_data else 0.0
-            max_val = max(s_data) if s_data else 0.0
-            time_of_max = t_data[s_data.index(max_val)] if max_val in s_data else t_data[-1]
+            if len(s_data) > 0 and len(time_data) > 0:
+                initial_val = float(s_data[0])
+                max_val = max(s_data) if s_data else 0.0
+                # Find time of maximum concentration
+                if max_val in s_data:
+                    idx = s_data.index(max_val)
+                    time_of_max = float(time_data[min(idx, len(time_data) - 1)])
+                else:
+                    time_of_max = float(time_data[-1])
 
-            params = json.loads(run.parameters) if run.parameters else {}
-            has_param_changes = parameter_overrides or (
-                params.get("k1") is not None and len(parameter_overrides) > 0
-            )
-
-            if has_param_changes:
-                orig_val = parameter_overrides.get("k1", params.get("k1", 0.1))
-                new_val = parameter_overrides.get("k1", 0.5)
-                expl = explain_with_llm(
-                    model_id=run_id,
-                    species_name=species_name,
-                    initial_value=float(initial_val),
-                    max_concentration=float(max_val),
-                    time_to_max=float(time_of_max),
-                    time_range="0–20 time units",
-                    model_name="Michaelis-Menten Kinetics",
-                    citation_key="mm_ktn",
-                    simulation_context={"time": saved_outputs.get("time", []), "species": saved_outputs["species"]},
-                )
-            else:
-                expl = explain_with_llm(
-                    model_id=run_id,
-                    species_name=species_name,
-                    initial_value=float(initial_val),
-                    max_concentration=float(max_val),
-                    time_to_max=float(time_of_max),
-                    time_range="0–20 time units",
-                    model_name="Michaelis-Menten Kinetics",
-                    citation_key="mm_ktn",
-                    simulation_context={"time": saved_outputs.get("time", []), "species": saved_outputs["species"]},
+                params = json.loads(run.parameters) if run.parameters else {}
+                has_param_changes = parameter_overrides or (
+                    params.get("k1") is not None and len(parameter_overrides) > 0
                 )
 
-            return format_explanation_response(
-                explanation=expl["explanation"],
-                citations=expl["citations"],
-                run_id=run_id,
-                model_id=run_id,
-                template=expl["template"],
-            )
+                if has_param_changes:
+                    expl = explain_with_llm(
+                        model_id=run_id,
+                        species_name=species_name,
+                        initial_value=initial_val,
+                        max_concentration=max_val,
+                        time_to_max=time_of_max,
+                        time_range="0–20 time units",
+                        model_name="Michaelis-Menten Kinetics",
+                        citation_key="mm_ktn",
+                        simulation_context={"time": time_data, "species": saved_outputs["species"]},
+                    )
+                else:
+                    expl = explain_with_llm(
+                        model_id=run_id,
+                        species_name=species_name,
+                        initial_value=initial_val,
+                        max_concentration=max_val,
+                        time_to_max=time_of_max,
+                        time_range="0–20 time units",
+                        model_name="Michaelis-Menten Kinetics",
+                        citation_key="mm_ktn",
+                        simulation_context={"time": time_data, "species": saved_outputs["species"]},
+                    )
 
-    # Fallback: baseline explanation with no saved data
-    expl = explain_with_llm(
-        model_id=run_id,
-        species_name="S0",
-        initial_value=0.0,
-        max_concentration=20.0,
-        time_to_max=20.0,
-        time_range="0–20 time units",
-        model_name="Michaelis-Menten Kinetics",
-        citation_key="mm_ktn",
-    )
-
-    return format_explanation_response(
-        explanation=expl["explanation"],
-        citations=expl["citations"],
-        run_id=run_id,
-        model_id=run_id,
-        template=expl["template"],
+                return format_explanation_response(
+                    explanation=expl["explanation"],
+                    citations=expl["citations"],
+                    run_id=run_id,
+                    model_id=run_id,
+                    template=expl["template"],
+                )
+    # No completed simulation results available — reject with 404
+    raise HTTPException(
+        status_code=404,
+        detail=f"Run '{run_id}' has no completed simulation results available for explanation.",
     )
 
 

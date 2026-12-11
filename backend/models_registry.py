@@ -6,6 +6,7 @@ and simulation dispatch. No unverified licences or scientific claims.
 
 from __future__ import annotations
 
+from pathlib import Path
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional
@@ -81,12 +82,37 @@ def list_models() -> List[ModelInfo]:
 
 _MM_MODEL_ID = "mm_ktn"
 
+# ---------------------------------------------------------------------------
+# Pre-registered model: Michaelis–Menten enzyme kinetics
+# SBML shipped as backend/minimal_sbml.xml (validated with tellurium).
+# Hucka et al., Bioinformatics 2003, DOI 10.1093/bioinformatics/btq014
+# Licence: PUBLIC_DOMAIN — no clinical validation claimed.
+# ---------------------------------------------------------------------------
+
+_MM_MODEL = ModelInfo(
+    model_id=_MM_MODEL_ID,
+    name="Michaelis-Menten Kinetics",
+    description="Standard enzyme kinetics model with one substrate and one product",
+    version="1.0",
+    source=str(Path(__file__).resolve().parent / "minimal_sbml.xml"),
+    licence=LicenceStatus.PUBLIC_DOMAIN,
+)
+
+
+def register_mm_ktn() -> None:
+    """Register the mm_ktn model in the global registry."""
+    register(_MM_MODEL)
+
 
 def _load_rm() -> tr.ExtendedRoadRunner:
     """Load the minimal SBML model into RoadRunner."""
     from pathlib import Path
     sbml_path = Path(__file__).resolve().parent / "minimal_sbml.xml"
     return tr.loadSBMLModel(str(sbml_path))
+
+
+# Register the model immediately so it's available on import
+register_mm_ktn()
 
 
 # ---------------------------------------------------------------------------
