@@ -1,0 +1,9 @@
+# Pinned dependencies for BioVeris
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+tellurium==2.2.13.1
+SQLAlchemy==2.0.43
+prometheus-client==0.20.0
+pytest==8.3.4
+requests==2.32.3
+python-dotenv==1.0.1

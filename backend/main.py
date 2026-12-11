@@ -1,0 +1,1 @@
+from backend.api import app  # FastAPI instance from backend/api.py

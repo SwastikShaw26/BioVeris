@@ -1,0 +1,10 @@
+{
+  "mm_ktn": {
+    "title": "Michaelis-Menten Kinetics",
+    "authors": "Hucka et al.",
+    "year": 2003,
+    "doi": "10.1093/bioinformatics/btq014",
+    "url": "https://doi.org/10.1093/bioinformatics/btq014",
+    "description": "Original SBML model paper describing enzyme kinetics."
+  }
+}
