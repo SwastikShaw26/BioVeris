@@ -179,7 +179,7 @@ docker-compose up --build
 
 **No clinical claims, no patient-specific predictions, no fabricated results.**
 
-## Team Responsibilities (Swastik)
+## Team Responsibilities (Person 1)
 
 - **Backend**: FastAPI, job queue, database, workers, monitoring, Docker deployment
 - **Infrastructure**: Docker, Prometheus, Grafana, CORS, environment configuration
