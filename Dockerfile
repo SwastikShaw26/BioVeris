@@ -31,4 +31,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c \"\nimport http.client\nport = int(__import__('os').environ.get('PORT', '8000'))\nconn = http.client.HTTPConnection('127.0.0.1', port, timeout=5)\nconn.request('GET', '/health')\nresp = conn.getresponse()\nconn.close()\nexit(0 if resp.status == 200 else 1)\n\" || exit 1
 
 # Start the server with PORT environment variable support (Render sets this)
-CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "${PORT:-8000}"]
+CMD ["sh", "-c", "exec python -m uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
