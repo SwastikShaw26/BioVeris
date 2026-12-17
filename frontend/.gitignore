@@ -3,3 +3,7 @@ dist/
 .env
 .env.local
 *.local
+
+# the repo root ignores lib/ (Python); the frontend has a real src/lib
+!src/lib/
+!src/lib/**
