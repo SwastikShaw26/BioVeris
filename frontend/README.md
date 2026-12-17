@@ -2,36 +2,33 @@
 
 React 19, TypeScript, Tailwind CSS 4 and Three.js, wired to the BioVeris FastAPI backend.
 
-## Run it
+## Run it as one website
 
-Start the backend from the repository root, using the backend as it is:
+From the repository root:
 
 ```bash
 pip install -r requirements.txt
-pip install "numpy==2.2.6"   # see note below
+cd frontend && npm install && npm run build && cd ..
 python -m uvicorn backend.main:app --port 8000
 ```
 
-Note: `requirements.txt` does not pin NumPy, so a fresh install pulls NumPy 2.4,
-which the existing job code cannot run (`only 0-dimensional arrays can be converted
-to Python scalars`). Installing `numpy==2.2.6` in your environment fixes that without
-changing any backend file.
+Open http://localhost:8000. The backend serves the built frontend and the API from the
+same address, so no CORS setup is needed.
 
-Then, in a second terminal:
+## Develop the frontend
+
+Keep the backend running on port 8000, then:
 
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
-
-The dev server is pinned to port 5173 (`strictPort`) because the backend only allows
-CORS requests from `localhost` / `127.0.0.1` on ports 3000 and 5173.
+Open http://localhost:5173. The dev server is pinned to that port (`strictPort`) because
+the backend only allows CORS requests from `localhost` / `127.0.0.1` on ports 3000 and 5173.
 
 To point the app at a different backend, copy `.env.example` to `.env` and set
-`VITE_API_URL`. The backend must allow that page's origin.
+`VITE_API_URL`. The backend must allow that page's origin. Production builds default to the same origin.
 
 ## Scripts
 
