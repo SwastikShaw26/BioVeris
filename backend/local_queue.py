@@ -89,7 +89,9 @@ def _worker(
                     logger.warning(
                         f"Parameter '{pname}' not found in model '{model_id}'"
                     )
-        t = rm.simulate(0, t_final, steps)
+        data = rm.simulate(0, t_final, steps)
+        rm.simulate_result = data
+        t = data[:, 0]
         result = {
             "time": [float(tt) for tt in t],
             "species": _extract_species(rm, t),
@@ -114,7 +116,11 @@ def _worker(
                     save_run(
                         run_id=job_id,
                         model_id=model_id,
-                        parameters=parameter_overrides or {},
+                        parameters={
+                            "t_final": t_final,
+                            "steps": steps,
+                            "parameter_overrides": parameter_overrides or {},
+                        },
                         outputs=outputs,
                         execution_time=0.1,  # approximate
                     )
@@ -130,38 +136,16 @@ def _worker(
 
 
 def _extract_species(rm, t) -> Dict[str, list]:
-    from xml.etree import ElementTree as ET
-    from pathlib import Path
-
-    sbml_path = Path(__file__).resolve().parent / "minimal_sbml.xml"
-    try:
-        tree = ET.parse(str(sbml_path))
-        root = tree.getroot()
-        ns = {"sbml": "http://www.sbml.org/schemas/SBMLLevel2Version1L1"}
-        species_elements = root.findall(".//sbml:species", ns)
-        species_names = []
-        for se in species_elements:
-            sid = se.get("id", "species")
-            species_names.append(sid)
-        if hasattr(rm, "c") and rm.c is not None and rm.c.size > 0:
-            c_data = rm.c
-            if c_data.ndim == 2 and c_data.shape[0] <= steps:
-                result = {}
-                for i, name in enumerate(species_names):
-                    if i < c_data.shape[1]:
-                        result[name] = [
-                            float(c_data[i, j]) for j in range(len(t))
-                        ]
-                return result
-            else:
-                result = {}
-                for i, name in enumerate(species_names):
-                    if i < c_data.shape[1]:
-                        result[name] = [
-                            float(c_data[j, i]) for j in range(len(t))
-                        ]
-                return result
-    except Exception:
-        pass
-    n = len(t)
-    return {"S0": [float(ti) for ti in t], "P": [float(ti) for ti in t]}
+    """Read species trajectories from the simulator's own result columns."""
+    data = getattr(rm, "simulate_result", None)
+    if data is None:
+        raise RuntimeError("Simulation produced no result data")
+    species: Dict[str, list] = {}
+    for idx, col in enumerate(data.colnames):
+        name = str(col).strip("[]")
+        if name == "time":
+            continue
+        species[name] = [float(v) for v in data[:, idx]]
+    if not species:
+        raise RuntimeError("Simulation produced no species columns")
+    return species

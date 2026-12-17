@@ -378,3 +378,13 @@ async def explain_simulation(
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "BioVeris", "version": "0.1.0"}
+
+
+# ---------------------------------------------------------------------------
+# Web UI: serve the built frontend (frontend/dist) from the same origin
+# ---------------------------------------------------------------------------
+_FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if _FRONTEND_DIST.is_dir():
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount("/", StaticFiles(directory=str(_FRONTEND_DIST), html=True), name="web")
