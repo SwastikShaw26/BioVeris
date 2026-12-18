@@ -85,8 +85,8 @@ def load_literature_db(path: str = "literature_default.json") -> Dict[str, Dict[
                 "title": "Michaelis-Menten Kinetics",
                 "authors": "Hucka et al.",
                 "year": 2003,
-                "doi": "10.1093/bioinformatics/btg015",
-                "url": "https://doi.org/10.1093/bioinformatics/btg015",
+                "doi": "10.1093/bioinformatics/btq014",
+                "url": "https://doi.org/10.1093/bioinformatics/btq014",
                 "description": "Original SBML model paper describing enzyme kinetics.",
             }
         }
@@ -128,8 +128,8 @@ def explain_baseline(
         "title": "Michaelis-Menten Kinetics",
         "authors": "Hucka et al.",
         "year": 2003,
-        "doi": "10.1093/bioinformatics/btg015",
-        "url": "https://doi.org/10.1093/bioinformatics/btg015",
+        "doi": "10.1093/bioinformatics/btq014",
+        "url": "https://doi.org/10.1093/bioinformatics/btq014",
     }
 
     description_map = {
@@ -192,8 +192,8 @@ def explain_param_change(
         "title": "Michaelis-Menten Kinetics",
         "authors": "Hucka et al.",
         "year": 2003,
-        "doi": "10.1093/bioinformatics/btg015",
-        "url": "https://doi.org/10.1093/bioinformatics/btg015",
+        "doi": "10.1093/bioinformatics/btq014",
+        "url": "https://doi.org/10.1093/bioinformatics/btq014",
     }
 
     description_map = {
@@ -321,8 +321,8 @@ def _build_llm_prompt(
         "title": "Michaelis-Menten Kinetics",
         "authors": "Hucka et al.",
         "year": 2003,
-        "doi": "10.1093/bioinformatics/btg015",
-        "url": "https://doi.org/10.1093/bioinformatics/btg015",
+        "doi": "10.1093/bioinformatics/btq014",
+        "url": "https://doi.org/10.1093/bioinformatics/btq014",
     }
 
     # Format simulation data
@@ -486,8 +486,8 @@ def explain_with_llm(
         "title": "Michaelis-Menten Kinetics",
         "authors": "Hucka et al.",
         "year": 2003,
-        "doi": "10.1093/bioinformatics/btg015",
-        "url": "https://doi.org/10.1093/bioinformatics/btg015",
+        "doi": "10.1093/bioinformatics/btq014",
+        "url": "https://doi.org/10.1093/bioinformatics/btq014",
     }
 
     if species_name == "S0":

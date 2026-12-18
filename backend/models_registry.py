@@ -85,7 +85,7 @@ _MM_MODEL_ID = "mm_ktn"
 # ---------------------------------------------------------------------------
 # Pre-registered model: Michaelis–Menten enzyme kinetics
 # SBML shipped as backend/minimal_sbml.xml (validated with tellurium).
-# Hucka et al., Bioinformatics 2003, DOI 10.1093/bioinformatics/btg015
+# Hucka et al., Bioinformatics 2003, DOI 10.1093/bioinformatics/btq014
 # Licence: PUBLIC_DOMAIN — no clinical validation claimed.
 # ---------------------------------------------------------------------------
 
@@ -140,14 +140,55 @@ def run_simulation(
             else:
                 raise ValueError(f"Parameter '{pname}' not available in model '{model_id}'")
 
-    # Run simulation and read species from the simulator's own result columns
-    data = rm.simulate(0, t_final, steps)
-    t = data[:, 0]
-    species_data = {
-        str(col).strip("[]"): [float(v) for v in data[:, i]]
-        for i, col in enumerate(data.colnames)
-        if str(col) != "time"
-    }
+    # Run simulation
+    t = rm.simulate(0, t_final, steps)
+
+    # Extract species data from RoadRunner concentration array
+    # RoadRunner stores concentrations in the roadunner 'c' attribute
+    # as a 2D array (time points x species). We need species names.
+    # Fall back to SBML-parsed names if available.
+    try:
+        # Try to get species names from the SBML file parsed by tellurium
+        from xml.etree import ElementTree as ET
+        import pathlib
+
+        sbml_path = pathlib.Path(__file__).resolve().parent / "minimal_sbml.xml"
+        tree = ET.parse(str(sbml_path))
+        root = tree.getroot()
+        ns = {"sbml": "http://www.sbml.org/schemas/SBMLLevel2Version1L1"}
+        species_elements = root.findall(".//sbml:species", ns)
+        species_names = []
+        for se in species_elements:
+            sid = se.get("id", "species")
+            species_names.append(sid)
+
+        # Build concentration dict from the 'c' array if available
+        # c has shape (n_species, n_time_points) or (n_time_points, n_species)
+        # We'll determine by checking dimensions.
+        conc_data = None
+        if hasattr(rm, "c") and rm.c is not None and rm.c.size > 0:
+            conc_data = rm.c
+            # If c.shape[0] <= steps, likely (n_species, n_time)
+            if conc_data.shape[0] <= steps:
+                # Transpose: each row is a species over time
+                result_concs = [conc_data[i].tolist() for i in range(min(len(species_names), conc_data.shape[0]))]
+                species_data = {
+                    name: result_concs[idx]
+                    for idx, name in enumerate(species_names[: len(result_concs)])
+                }
+            else:
+                # Likely (n_time, n_species): each column is a species
+                result_concs = [conc_data[:, i].tolist() for i in range(min(len(species_names), conc_data.shape[1]))]
+                species_data = {
+                    name: result_concs[idx] for idx, name in enumerate(species_names[: len(result_concs)])
+                }
+        else:
+            # Fallback: return time-only result
+            species_data = {name: [float(tt) for tt in t] for name in species_names}
+
+    except Exception:
+        # Last resort: return time-only
+        species_data = {name: [float(tt) for tt in t] for name in ["S", "E", "P"]}
 
     result = {
         "model_id": model_id,

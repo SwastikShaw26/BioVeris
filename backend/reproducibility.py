@@ -147,7 +147,6 @@ def replay_simulation(
 
     # Compare outputs
     original_outputs = json.loads(run.outputs) if run.outputs else {}
-    original_outputs = original_outputs.get("species", original_outputs)
     replay_outputs = r.get("species", {})
 
     # Determine matching species

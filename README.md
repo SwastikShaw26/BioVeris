@@ -105,7 +105,7 @@ docker run -p 8000:8000 -e PORT=8000 bioveris
 - AI explanations are citation-backed but not a substitute for experimental
   validation.
 - Model `mm_ktn` is PUBLIC_DOMAIN (Hucka et al., Bioinformatics 2003,
-  DOI 10.1093/bioinformatics/btg015). No other clinical or proprietary
+  DOI 10.1093/bioinformatics/btq014). No other clinical or proprietary
   models are included.
 - Maximum simulation concurrency is limited by `BIOVERIS_WORKER_CONCURRENCY`
   environment variable; default is 5 (development) or 1 (production/single-worker).
@@ -114,7 +114,7 @@ docker run -p 8000:8000 -e PORT=8000 bioveris
 
 - **Source code** — See LICENSE file distributed with this project.
 - **SBML model `minimal_sbml.xml`** — PUBLIC_DOMAIN; Hucka et al.,
-  Bioinformatics 2003, DOI 10.1093/bioinformatics/btg015.
+  Bioinformatics 2003, DOI 10.1093/bioinformatics/btq014.
 - **AI explanation templates** — Research-use disclaimer applies; no
   clinical claims or performance metrics are fabricated.
 - **Third-party resources** — See THIRD_PARTY_NOTICES.md for additional
