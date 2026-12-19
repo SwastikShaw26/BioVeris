@@ -1,9 +1,12 @@
+import { lazy, Suspense } from "react";
 import Chart from "./Chart";
 import ExplanationPanel from "./ExplanationPanel";
 import ReplayPanel from "./ReplayPanel";
 import { fmtDate, fmtNum, shortId } from "../lib/format";
 import type { RunPhase, Runner } from "../hooks/useApi";
 import type { RunRecord } from "../lib/types";
+
+const LazyResultScene = lazy(() => import("../scene/ResultScene"));
 
 const PHASE_LABEL: Record<RunPhase, string> = {
   idle: "",
@@ -76,6 +79,10 @@ export default function ResultPanel({ record, runner, onPatch }: Props) {
       </div>
 
       <Chart key={record.runId} time={record.result.time} species={record.result.species} />
+
+      <Suspense fallback={<p className="result-scene__loading" role="status">Preparing 3D result view…</p>}>
+        <LazyResultScene key={record.runId} result={record.result} />
+      </Suspense>
 
       <table className="summary">
         <caption>Calculated from the returned values</caption>
